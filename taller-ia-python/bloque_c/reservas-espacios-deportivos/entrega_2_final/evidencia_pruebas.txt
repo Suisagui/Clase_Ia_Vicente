@@ -1,0 +1,72 @@
+EVIDENCIA DE EJECUCIÓN - Gestión de reservas de espacios deportivos
+Pruebas en PostgreSQL 16.2 con Psycopg 3.3.10, 16 de diciembre de 2026.
+Los scripts se ejecutaron completos mediante psql con ON_ERROR_STOP; las funciones de Python se invocaron con entradas de prueba automatizadas.
+
+Motor: PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+02_creacion.sql OK
+03_datos.sql OK
+04_consultas.sql OK
+OK: 8 tablas
+OK: Reserva 900010 cancelada con dos detalles conservados
+OK: Reserva 900011 revertida
+OK: Historial de cancelación
+OK: Inicio de sesión administrador
+OK: Contraseña incorrecta rechazada
+OK: Inicio de sesión usuario
+OK: COMMIT: misma cancha en dos horas
+OK: Rechazo y reversión: bloque ocupado después de bloque libre
+OK: Rechazo y reversión: horario bloqueado
+OK: Rechazo y reversión: horario inexistente
+OK: Rechazo y reversión: sin detalles
+OK: Rechazo y reversión: IDs repetidos
+OK: Bloque 8 no quedó ocupado tras rollback
+OK: Bloqueo de horario ocupado rechazado
+OK: Cancelación por otro usuario rechazada
+OK: Cancelación conserva detalles inactivos y estado
+OK: Cancelación registrada en la vista
+OK: Bloque liberado y reservado nuevamente
+OK: Cancelar dos veces rechazado
+OK: Modificar rol
+OK: Modificar usuario
+OK: Eliminar usuario y rol sin referencias
+OK: Modificar espacio
+OK: FK impide eliminar categoría referenciada
+OK: Eliminar espacio y categoría sin referencias
+OK: Bloquear horario libre
+OK: Habilitar horario
+PRUEBAS COMPLETADAS
+
+Extracto de la demostración SQL (salida real):
+INSERT 0 2
+COMMIT
+ detalles_guardados 
+--------------------
+                  2
+(1 row)
+
+BEGIN
+--
+INSERT 0 0
+ROLLBACK
+ reservas_guardadas | detalles_guardados 
+--------------------+--------------------
+                  0 |                  0
+(1 row)
+
+BEGIN
+
+Extracto de cancelación de la prueba 900010:
+UPDATE 2
+INSERT 0 1
+COMMIT
+  estado   | id_espacio |   fecha    |   hora   | activo 
+-----------+------------+------------+----------+--------
+ CANCELADA |          1 | 2026-12-17 | 12:00:00 | f
+ CANCELADA |          1 | 2026-12-17 | 13:00:00 | f
+(2 rows)
+
+ id_reserva | id_usuario |   usuario   |        fecha_cambio        | estado_anterior | estado_nuevo 
+------------+------------+-------------+----------------------------+-----------------+--------------
+     900010 |          3 | Camila Díaz | 2026-12-16 11:30:30.900154 | CONFIRMADA      | CANCELADA
+(1 row)
+
